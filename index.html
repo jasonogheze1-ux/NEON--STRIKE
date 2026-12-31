@@ -1,0 +1,449 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON STRIKE - Arcade Game</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;800&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #080b16;
+  color: white;
+  font-family: Inter, sans-serif;
+  min-height: 100vh;
+  padding: 25px 15px;
+}
+
+header, main {
+  max-width: 1000px;
+  margin: auto;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 45px;
+}
+
+.logo {
+  font: 900 23px Orbitron;
+  letter-spacing: 2px;
+}
+
+.logo span { color: #00f5ff; }
+
+.status {
+  color: #00f5ff;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.hero h1 {
+  font: 900 clamp(28px, 6vw, 55px) Orbitron;
+  text-shadow: 0 0 25px #00f5ff77;
+}
+
+.hero h1 span { color: #00f5ff; }
+
+.hero p {
+  color: #9ba8c7;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.stat {
+  background: #11182a;
+  border: 1px solid #26324c;
+  border-radius: 13px;
+  padding: 18px 8px;
+  text-align: center;
+}
+
+.stat small {
+  color: #8998b8;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.stat h2 {
+  font: 700 23px Orbitron;
+  color: #00f5ff;
+  margin-top: 10px;
+}
+
+.game-panel {
+  background: #0c1222;
+  border: 1px solid #273858;
+  border-radius: 18px;
+  padding: 18px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+select, button {
+  background: #18243d;
+  color: white;
+  border: 1px solid #35496d;
+  padding: 11px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+#arena {
+  position: relative;
+  height: 400px;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid #283b60;
+  background-color: #080d1b;
+  background-image:
+    linear-gradient(#1d315022 1px, transparent 1px),
+    linear-gradient(90deg, #1d315022 1px, transparent 1px);
+  background-size: 30px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#target {
+  display: none;
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border: 3px solid white;
+  border-radius: 50%;
+  background: #00f5ff;
+  box-shadow: 0 0 15px #00f5ff, 0 0 35px #00f5ff;
+  cursor: crosshair;
+  animation: pulse .5s infinite alternate;
+}
+
+@keyframes pulse {
+  from { transform: scale(.85); }
+  to { transform: scale(1.1); }
+}
+
+#message {
+  text-align: center;
+  padding: 20px;
+}
+
+#message h2 {
+  font: 700 22px Orbitron;
+  margin-bottom: 12px;
+}
+
+#message p {
+  color: #9ba8c7;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.primary {
+  background: linear-gradient(100deg, #00c9ff, #8b5cf6);
+  border: none;
+  padding: 14px 28px;
+  color: #06101b;
+  font-weight: 900;
+  margin-top: 18px;
+}
+
+.instructions {
+  color: #8290ad;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 18px;
+}
+
+footer {
+  text-align: center;
+  color: #65718d;
+  font-size: 11px;
+  margin-top: 30px;
+}
+
+@media(max-width: 600px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  #arena { height: 350px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">NEON<span>STRIKE</span></div>
+  <div class="status">● SYSTEM ONLINE</div>
+</header>
+
+<main>
+
+<section class="hero">
+  <h1>TEST YOUR <span>REFLEXES</span></h1>
+  <p>Think fast. Aim accurately. Beat your own record.</p>
+</section>
+
+<section class="stats">
+
+  <div class="stat">
+    <small>SCORE</small>
+    <h2 id="score">0</h2>
+  </div>
+
+  <div class="stat">
+    <small>TIME LEFT</small>
+    <h2 id="time">30</h2>
+  </div>
+
+  <div class="stat">
+    <small>COMBO</small>
+    <h2 id="combo">0x</h2>
+  </div>
+
+  <div class="stat">
+    <small>BEST SCORE</small>
+    <h2 id="best">0</h2>
+  </div>
+
+</section>
+
+<section class="game-panel">
+
+  <div class="toolbar">
+
+    <label>
+      DIFFICULTY:
+
+      <select id="difficulty">
+        <option value="easy">Easy</option>
+        <option value="normal" selected>Normal</option>
+        <option value="hard">Hard</option>
+      </select>
+    </label>
+
+    <button id="pauseBtn" disabled>PAUSE</button>
+
+  </div>
+
+  <div id="arena">
+
+    <div id="message">
+      <h2>READY, PLAYER?</h2>
+      <p>
+        Hit as many glowing targets as possible.<br>
+        You have 30 seconds to get your highest score!
+      </p>
+
+      <button class="primary" id="startBtn">
+        START GAME
+      </button>
+    </div>
+
+    <button id="target" aria-label="Hit target"></button>
+
+  </div>
+
+  <p class="instructions">
+    Every hit earns points. Consecutive hits increase your combo!
+  </p>
+
+</section>
+
+</main>
+
+<footer>
+  NEON STRIKE © 2026 | BUILT FOR CHAMPIONS
+</footer>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+let score = 0;
+let time = 30;
+let combo = 0;
+let best = Number(localStorage.getItem("neonBest")) || 0;
+
+let active = false;
+let paused = false;
+let timer;
+let targetTimer;
+
+const settings = {
+  easy: { size: 60, speed: 1200 },
+  normal: { size: 48, speed: 850 },
+  hard: { size: 35, speed: 550 }
+};
+
+$("best").textContent = best;
+
+function moveTarget() {
+  const arena = $("arena").getBoundingClientRect();
+  const size = settings[$("difficulty").value].size;
+
+  $("target").style.width = size + "px";
+  $("target").style.height = size + "px";
+
+  $("target").style.left =
+    Math.random() * (arena.width - size) + "px";
+
+  $("target").style.top =
+    Math.random() * (arena.height - size) + "px";
+}
+
+function spawnTarget() {
+  if (!active || paused) return;
+
+  moveTarget();
+  $("target").style.display = "block";
+
+  clearTimeout(targetTimer);
+
+  targetTimer = setTimeout(() => {
+    combo = 0;
+    $("combo").textContent = "0x";
+    spawnTarget();
+  }, settings[$("difficulty").value].speed);
+}
+
+function hitTarget() {
+  if (!active || paused) return;
+
+  clearTimeout(targetTimer);
+
+  combo++;
+
+  score += 10 + Math.min(combo - 1, 10) * 2;
+
+  $("score").textContent = score;
+  $("combo").textContent = combo + "x";
+
+  spawnTarget();
+}
+
+function startGame() {
+  clearInterval(timer);
+  clearTimeout(targetTimer);
+
+  score = 0;
+  time = 30;
+  combo = 0;
+
+  active = true;
+  paused = false;
+
+  $("score").textContent = 0;
+  $("time").textContent = 30;
+  $("combo").textContent = "0x";
+
+  $("message").style.display = "none";
+  $("pauseBtn").disabled = false;
+  $("pauseBtn").textContent = "PAUSE";
+
+  spawnTarget();
+
+  timer = setInterval(() => {
+    if (paused) return;
+
+    time--;
+    $("time").textContent = time;
+
+    if (time <= 0) endGame();
+  }, 1000);
+}
+
+function pauseGame() {
+  if (!active) return;
+
+  paused = !paused;
+
+  if (paused) {
+    clearTimeout(targetTimer);
+    $("target").style.display = "none";
+    $("pauseBtn").textContent = "RESUME";
+  } else {
+    $("pauseBtn").textContent = "PAUSE";
+    spawnTarget();
+  }
+}
+
+function endGame() {
+  active = false;
+  paused = false;
+
+  clearInterval(timer);
+  clearTimeout(targetTimer);
+
+  $("target").style.display = "none";
+  $("pauseBtn").disabled = true;
+
+  const newRecord = score > best;
+
+  if (newRecord) {
+    best = score;
+    localStorage.setItem("neonBest", best);
+    $("best").textContent = best;
+  }
+
+  $("message").style.display = "block";
+
+  $("message").innerHTML = `
+    <h2>GAME OVER!</h2>
+
+    <p>
+      Final score: <strong>${score}</strong><br>
+      Best score: <strong>${best}</strong><br><br>
+      ${newRecord ? "🏆 NEW RECORD!" : "TRY AGAIN!"}
+    </p>
+
+    <button class="primary" id="restartBtn">
+      PLAY AGAIN
+    </button>
+  `;
+
+  $("restartBtn").addEventListener("click", startGame);
+}
+
+$("startBtn").addEventListener("click", startGame);
+
+$("target").addEventListener("click", hitTarget);
+
+$("pauseBtn").addEventListener("click", pauseGame);
+
+$("difficulty").addEventListener("change", () => {
+  if (active && !paused) spawnTarget();
+});
+
+</script>
+
+</body>
+</html>
